@@ -1,0 +1,1342 @@
+{
+  "info": {
+    "_postman_id": "704cd42b-1442-4130-8aed-979805a66583",
+    "name": "Perpustakaan-API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "39993655"
+  },
+  "item": [
+    {
+      "name": "Register Anggota Baru",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Response memiliki field id\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "});",
+              "",
+              "pm.test(\"Role adalah anggota\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.role).to.eql(\"anggota\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"test001\",\r\n    \"email\": \"test@mail.com\",\r\n    \"password\": \"123\",\r\n    \"full_name\": \"Test User\",\r\n    \"role\": \"anggota\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Register Gagal Duplikat Username",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "",
+              "pm.test(\"Pesan duplikat\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include(\"Username atau email sudah terdaftar\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"username\": \"anggota1\",\r\n    \"email\": \"test@mail.com\",\r\n    \"password\": \"123\",\r\n    \"full_name\": \"Test User\",\r\n    \"role\": \"anggota\"\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/register",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "register"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login Petugas",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response has access_token\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"access_token\");",
+              "});",
+              "const jsonData = pm.response.json();",
+              "if (jsonData.access_token) {",
+              "    pm.environment.set(\"token_petugas\", jsonData.access_token);",
+              "    console.log(\"token_petugas berhasil disimpan:\", jsonData.access_token);",
+              "} else {",
+              "    console.warn(\"access_token tidak ditemukan pada response.\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "username",
+              "value": "petugas1",
+              "type": "text",
+              "uuid": "85c97413-7d54-4c93-98b8-b03f6fbf6d6d"
+            },
+            {
+              "key": "password",
+              "value": "admin123",
+              "type": "text",
+              "uuid": "eea894ec-9f6e-4f49-99ae-d28265d546b6"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login Anggota",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Response has access_token\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"access_token\");",
+              "});",
+              "const jsonData = pm.response.json();",
+              "if (jsonData.access_token) {",
+              "    pm.environment.set(\"token_anggota\", jsonData.access_token);",
+              "    console.log(\"token_anggota berhasil disimpan:\", jsonData.access_token);",
+              "} else {",
+              "    console.warn(\"access_token tidak ditemukan pada response.\");",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "username",
+              "value": "anggota1",
+              "type": "text",
+              "uuid": "85c97413-7d54-4c93-98b8-b03f6fbf6d6d"
+            },
+            {
+              "key": "password",
+              "value": "rahasia",
+              "type": "text",
+              "uuid": "eea894ec-9f6e-4f49-99ae-d28265d546b6"
+            }
+          ]
+        },
+        "url": {
+          "raw": "{{base_url}}/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "auth",
+            "login"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Users (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "var user = jsonData.find(function(u) {",
+              "    return u.username === \"anggota1\";",
+              "});",
+              "if (user) {",
+              "    pm.environment.set(\"user_id_anggota\", user.id);",
+              "}",
+              "pm.test(\"Array panjangnya >= 22\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.length).to.be.at.least(22);",
+              "});",
+              "pm.test(\"Salah satu user memiliki role petugas\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var hasPetugas = jsonData.some(function(user) {",
+              "        return user.role === \"petugas\";",
+              "    });",
+              "    pm.expect(hasPetugas).to.be.true;",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Users (anggota) - Gagal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get User Sendiri (anggota)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Data username sesuai\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"username\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/users/{{user_id_anggota}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "{{user_id_anggota}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Profil Anggota",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Full name berubah\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.full_name).to.eql(\"Nama Baru\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"full_name\":\"Nama Baru\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/users/{{user_id_anggota}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "{{user_id_anggota}}"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Create Buku (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response has id\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.environment.set(\"buku_id\", jsonData.id);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"judul\": \"Buku Test Automation2\",\r\n    \"penulis\": \"Author Test\",\r\n    \"penerbit\": \"Penerbit Test\",\r\n    \"tahun\": 2025,\r\n    \"stok\": 5\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/buku",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "buku"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/buku' -H 'Authorization: Bearer {{token_petugas}}' -H 'Content-Type: application/json' -d '{\"judul\":\"Buku Test Automation\",\"penulis\":\"Author Test\",\"penerbit\":\"Penerbit Test\",\"tahun_terbit\":2024,\"stok\":5}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Create Buku (anggota) - Gagal",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 403\", function () {",
+              "    pm.response.to.have.status(403);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n    \"judul\": \"Buku Ilegal\",\r\n    \"penulis\": \"Author\",\r\n    \"penerbit\": \"Penerbit\",\r\n    \"tahun\": 2024,\r\n    \"stok\": 1\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/buku",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "buku"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/buku' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' -d '{\"judul\":\"Buku Ilegal\",\"penulis\":\"Author\",\"penerbit\":\"Penerbit\",\"tahun_terbit\":2024,\"stok\":1}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Buku (anggota)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"List minimal 24 buku\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.length).to.be.at.least(24);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/buku",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "buku"
+          ]
+        },
+        "description": "Generated from cURL: curl -X GET '{{base_url}}/buku' -H 'Authorization: Bearer {{token_anggota}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Update Buku (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Judul berubah\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.judul).to.eql(\"Judul Baru\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"judul\":\"Judul Baru\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/buku/{{buku_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "buku",
+            "{{buku_id}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X PUT '{{base_url}}/buku/{{buku_id}}' -H 'Authorization: Bearer {{token_petugas}}' -H 'Content-Type: application/json' -d '{\"judul\":\"Judul Baru\"}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Buku (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Message buku dihapus\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.include(\"dihapus\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/buku/{{buku_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "buku",
+            "{{buku_id}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X DELETE '{{base_url}}/buku/{{buku_id}}' -H 'Authorization: Bearer {{token_petugas}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Pinjam Buku (anggota untuk diri)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 201\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "pm.test(\"Response has peminjaman data\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"id\");",
+              "    pm.environment.set(\"pinjam_id\", jsonData.id);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\":{{user_id_anggota}},\"buku_id\":1}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/peminjaman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "peminjaman"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/peminjaman' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' --data-raw '{\"user_id\":{{user_id_anggota}},\"buku_id\":1}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Pinjam Buku Gagal (stok 0)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 400\", function () {",
+              "    pm.response.to.have.status(400);",
+              "});",
+              "pm.test(\"Message buku tidak tersedia\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.detail).to.include(\"Buku tidak tersedia\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"user_id\":{{user_id_anggota}},\"buku_id\":999}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/peminjaman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "peminjaman"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/peminjaman' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' --data-raw '{\"user_id\":{{user_id_anggota}},\"buku_id\":999}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Peminjaman Milik Anggota",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Semua peminjaman milik user sendiri\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    var userId = pm.environment.get(\"user_id_anggota\");",
+              "    jsonData.forEach(function(item) {",
+              "        pm.expect(String(item.user_id)).to.eql(String(userId));",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/peminjaman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "peminjaman"
+          ]
+        },
+        "description": "Generated from cURL: curl -X GET '{{base_url}}/peminjaman' -H 'Authorization: Bearer {{token_anggota}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Perpanjang Peminjaman",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Tanggal jatuh tempo bertambah\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.have.property(\"tgl_jatuh_tempo\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/peminjaman/{{pinjam_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "peminjaman",
+            "{{pinjam_id}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X PUT '{{base_url}}/peminjaman/{{pinjam_id}}' -H 'Authorization: Bearer {{token_anggota}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Batalkan Peminjaman",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Message sukses\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.be.a(\"string\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/peminjaman/{{pinjam_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "peminjaman",
+            "{{pinjam_id}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X DELETE '{{base_url}}/peminjaman/{{pinjam_id}}' -H 'Authorization: Bearer {{token_anggota}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Pengembalian Tepat Waktu",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Denda adalah 0\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.denda).to.eql(0);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.sendRequest({\r",
+              "    url: pm.environment.get(\"base_url\") + \"/peminjaman\",\r",
+              "    method: \"POST\",\r",
+              "    header: {\r",
+              "        \"Authorization\": \"Bearer \" + pm.environment.get(\"token_anggota\"),\r",
+              "        \"Content-Type\": \"application/json\"\r",
+              "    },\r",
+              "    body: {\r",
+              "        mode: \"raw\",\r",
+              "        raw: JSON.stringify({\r",
+              "            user_id: pm.environment.get(\"user_id_anggota\"),\r",
+              "            buku_id: 1   // pastikan buku ini stok > 0\r",
+              "        })\r",
+              "    }\r",
+              "}, function (err, res) {\r",
+              "    if (!err && res.code === 201) {\r",
+              "        var jsonData = res.json();\r",
+              "        pm.environment.set(\"pinjam_id\", jsonData.id);\r",
+              "        console.log(\"pinjam_id baru:\", jsonData.id);\r",
+              "    } else {\r",
+              "        console.error(\"Gagal membuat peminjaman baru\", err || res);\r",
+              "    }\r",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"peminjaman_id\":{{pinjam_id}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/pengembalian",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pengembalian"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/pengembalian' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' --data-raw '{\"peminjaman_id\":{{pinjam_id}}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Pengembalian Terlambat",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Denda lebih dari 0\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.denda).to.be.above(0);",
+              "});",
+              "pm.test(\"Denda tersimpan\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    if (jsonData.denda_id) {",
+              "        pm.environment.set(\"denda_id\", jsonData.denda_id);",
+              "    }",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              "pm.environment.set(\"pinjam_id\", 31);"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"peminjaman_id\":{{pinjam_id}}}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/pengembalian",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "pengembalian"
+          ]
+        },
+        "description": "Generated from cURL: curl -X POST '{{base_url}}/pengembalian' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' --data-raw '{\"peminjaman_id\":{{pinjam_id}}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Get Denda (anggota)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "var jsonData = pm.response.json();",
+              "// cari denda yang belum dibayar",
+              "var dendaBelum = jsonData.find(d => d.dibayar === false);",
+              "if (dendaBelum && dendaBelum.id) {",
+              "    pm.environment.set(\"denda_id\", dendaBelum.id);",
+              "    console.log(\"denda_id:\", dendaBelum.id);",
+              "}",
+              "pm.test(\"Response is a list\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/denda",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "denda"
+          ]
+        },
+        "description": "Generated from cURL: curl -X GET '{{base_url}}/denda' -H 'Authorization: Bearer {{token_anggota}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Bayar Denda",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Denda dibayar menjadi true\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.dibayar).to.eql(true);",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_anggota}}",
+            "disabled": false
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"dibayar\": true}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{base_url}}/denda/{{denda_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "denda",
+            "{{denda_id}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X PUT '{{base_url}}/denda/{{denda_id}}' -H 'Authorization: Bearer {{token_anggota}}' -H 'Content-Type: application/json' --data-raw '{\"dibayar\": true}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Laporan Peminjaman (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Array peminjaman sesuai filter\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData).to.be.an(\"array\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/laporan/peminjaman",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "laporan",
+            "peminjaman"
+          ]
+        },
+        "description": "Generated from cURL: curl -X GET '{{base_url}}/laporan/peminjaman?user_id={{user_id_anggota}}' -H 'Authorization: Bearer {{token_petugas}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Laporan Denda (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"Semua denda belum dibayar\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    jsonData.forEach(function(item) {",
+              "        pm.expect(item.dibayar).to.eql(false);",
+              "    });",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/laporan/denda?dibayar=false",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "laporan",
+            "denda"
+          ],
+          "query": [
+            {
+              "key": "dibayar",
+              "value": "false"
+            }
+          ]
+        },
+        "description": "Generated from cURL: curl -X GET '{{base_url}}/laporan/denda?dibayar=false' -H 'Authorization: Bearer {{token_petugas}}'"
+      },
+      "response": []
+    },
+    {
+      "name": "Delete User (petugas)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.test(\"User terhapus\", function () {",
+              "    var jsonData = pm.response.json();",
+              "    pm.expect(jsonData.message).to.be.a(\"string\");",
+              "});"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token_petugas}}",
+            "disabled": false
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/users/{{user_id_anggota}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "users",
+            "{{user_id_anggota}}"
+          ]
+        },
+        "description": "Generated from cURL: curl -X DELETE '{{base_url}}/users/{{user_id_anggota}}' -H 'Authorization: Bearer {{token_petugas}}'"
+      },
+      "response": []
+    }
+  ]
+}
